@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Abyssinian Learn</title>
+<style>
+:root{--g:#0F5C4A;--d:#0A3D31;--a:#F4B740;--bg:#F5F8F6;--ink:#14231F;--mut:#4A5C56}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.screen{display:none;min-height:100vh;padding:28px 18px 90px;flex-direction:column;gap:12px}
+.screen.on{display:flex}
+h1{margin:0;font-size:26px}
+.card{padding:14px 16px;border-radius:20px;background:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;width:100%;text-align:left;font:inherit;color:inherit}
+.hero{padding:20px;border-radius:24px;background:var(--d);color:#fff}
+.btn{min-height:50px;border:0;border-radius:25px;background:var(--g);color:#fff;font:700 16px system-ui,sans-serif;width:100%}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--g)}
+input{min-height:48px;border-radius:14px;border:1px solid #7A8B85;padding:0 14px;font-size:16px;width:100%}
+.bar{height:8px;border-radius:4px;background:#DDE5E1;margin-top:8px}.bar i{display:block;height:8px;border-radius:4px;background:var(--g)}
+.pulse{display:inline-block;animation:pulse 1.6s ease-in-out infinite;color:var(--a);font-weight:800}
+@keyframes pulse{50%{transform:scale(1.12);opacity:.6}}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;padding:6px;gap:4px;box-shadow:0 -2px 8px #0001}
+nav button{flex:1;min-height:44px;border:0;border-radius:22px;background:#fff;font:700 13px system-ui}
+nav button.on{background:var(--g);color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{min-height:104px;border:0;border-radius:20px;padding:14px;text-align:left;font:14px system-ui;color:var(--ink)}
+.opt{text-align:left;justify-content:flex-start;border:2px solid #DDE5E1}
+.opt.sel{border-color:var(--g);background:#CDEBDD}
+.credit{text-align:center;font-size:11px;color:var(--mut);margin-top:auto}
+.lang{position:absolute;top:10px;right:14px;min-height:36px;padding:0 14px;border:2px solid var(--g);border-radius:18px;background:#fff;color:var(--g);font-weight:700}
+</style>
+</head>
+<body>
+
+<!-- WELCOME -->
+<section class="screen on" id="welcome">
+  <button class="lang" data-lang-toggle></button>
+  <div class="hero" style="margin-top:40px;padding:36px 24px;border-radius:32px"><h1 style="color:#fff;font-size:32px" data-i="hiTitle"></h1><p data-i="welcomeSub" style="margin:10px 0 0;line-height:1.5"></p></div>
+  <label><b data-i="askName"></b><input id="name" data-i-ph="namePh" style="margin-top:6px"></label>
+  <b data-i="askGrade"></b>
+  <div class="grid" style="grid-template-columns:repeat(4,1fr);gap:8px" id="grades"></div>
+  <button class="btn" id="start" data-i="start"></button>
+  <p class="credit" data-i="credit"></p>
+</section>
+
+<!-- HOME -->
+<section class="screen" id="home">
+  <button class="lang" data-lang-toggle></button>
+  <h1 id="hello"></h1>
+  <div class="hero"><span data-i="examLabel"></span><b id="days" style="display:block;font-size:30px;margin:4px 0 10px"></b><button class="btn ghost" style="width:auto;min-height:44px;padding:0 18px;border:0;background:var(--a)" onclick="go('settings')" data-i="setDate"></button></div>
+  <div class="grid">
+    <button class="tile" style="background:#D6E4FF" onclick="go('videos')"><b data-i="videos"></b><br><span data-i="comingSoon" class="pulse" style="font-size:13px;color:#0A3D31"></span></button>
+    <button class="tile" style="background:#CDEBDD" onclick="go('library')"><b data-i="library"></b></button>
+    <button class="tile" style="background:#FFE3A3" onclick="startQuiz()"><b data-i="practice"></b><br><span data-i="tenQ"></span></button>
+    <button class="tile" style="background:#FFD9CC" onclick="go('progress')"><b data-i="progress"></b></button>
+  </div>
+  <nav><button onclick="go('home')">🏠</button><button onclick="go('library')">📚</button><button onclick="go('progress')">📈</button><button onclick="go('settings')">⚙️</button></nav>
+  <p class="credit" data-i="credit"></p>
+</section>
+
+<!-- LIBRARY -->
+<section class="screen" id="library">
+  <button class="lang" data-lang-toggle></button>
+  <h1 data-i="library"></h1>
+  <div class="grid" id="subjects"></div>
+  <nav><button onclick="go('home')">🏠</button><button class="on">📚</button><button onclick="go('progress')">📈</button><button onclick="go('settings')">⚙️</button></nav>
+</section>
+
+<!-- READER -->
+<section class="screen" id="reader">
+  <button class="lang" data-lang-toggle></button>
+  <div class="hero"><b data-i="readerTitle"></b><div class="bar"><i style="width:60%"></i></div></div>
+  <div class="card" style="display:block;line-height:1.6"><p data-i="readerP1" style="margin:0 0 12px"></p><p data-i="readerP2" style="margin:0"></p></div>
+  <div class="card" style="background:#FFE3A3"><b data-i="keyPoint"></b><span data-i="keyText"></span></div>
+  <div style="display:flex;gap:8px"><button class="btn ghost" onclick="speak()" id="listen"></button></div>
+  <div class="card" style="background:#D6E4FF"><b data-i="videoBox"></b><span data-i="comingSoon"></span></div>
+  <button class="btn" onclick="startQuiz()" data-i="takeQuiz"></button>
+  <button class="btn ghost" onclick="go('library')" data-i="back"></button>
+</section>
+
+<!-- QUIZ -->
+<section class="screen" id="quiz">
+  <button class="lang" data-lang-toggle></button>
+  <b id="qcount"></b>
+  <div class="bar"><i id="qbar"></i></div>
+  <div class="hero" style="padding:28px 20px"><b id="qtext" style="font-size:20px"></b></div>
+  <div id="opts" style="display:flex;flex-direction:column;gap:10px"></div>
+  <button class="btn" id="submit" onclick="submitAnswer()" data-i="submit"></button>
+</section>
+
+<!-- RESULTS -->
+<section class="screen" id="results">
+  <button class="lang" data-lang-toggle></button>
+  <h1 style="text-align:center" data-i="wellDone"></h1>
+  <div style="margin:12px auto;width:180px;height:180px;border-radius:50%;background:conic-gradient(var(--g) var(--p,0%),#DDE5E1 0);display:flex;align-items:center;justify-content:center"><div style="width:140px;height:140px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800" id="score"></div></div>
+  <p id="pts" style="text-align:center;margin:0;font-weight:700"></p>
+  <div id="review" style="display:flex;flex-direction:column;gap:10px"></div>
+  <button class="btn" onclick="go('progress')" data-i="seeProgress"></button>
+  <button class="btn ghost" onclick="go('home')" data-i="home"></button>
+</section>
+
+<!-- PROGRESS -->
+<section class="screen" id="progress">
+  <button class="lang" data-lang-toggle></button>
+  <h1 data-i="progress"></h1>
+  <div class="card" style="background:#FFE3A3"><b data-i="points"></b><b id="points"></b></div>
+  <div id="subjProg" style="display:flex;flex-direction:column;gap:10px"></div>
+  <nav><button onclick="go('home')">🏠</button><button onclick="go('library')">📚</button><button class="on">📈</button><button onclick="go('settings')">⚙️</button></nav>
+</section>
+
+<!-- VIDEOS -->
+<section class="screen" id="videos">
+  <button class="lang" data-lang-toggle></button>
+  <button class="btn ghost" style="width:auto;align-self:flex-start" onclick="go('home')" data-i="back"></button>
+  <h1 data-i="videos"></h1>
+  <div class="hero" style="height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center"><span style="font-size:40px">▶</span><b class="pulse" style="font-size:24px">Coming soon</b></div>
+  <p data-i="videosSoon"></p>
+  <p class="credit" data-i="credit"></p>
+</section>
+
+<!-- SETTINGS -->
+<section class="screen" id="settings">
+  <button class="lang" data-lang-toggle></button>
+  <h1 data-i="settings"></h1>
+  <div class="card" style="display:block"><label><b data-i="yourName"></b><input id="sname" style="margin-top:6px"></label></div>
+  <div class="card" style="display:block"><label><b data-i="examDate"></b><input type="date" id="edate" style="margin-top:6px"></label><p style="margin:8px 0 0;font-size:13px" data-i="setOwn"></p></div>
+  <button class="btn" onclick="saveSettings()" data-i="save"></button>
+  <button class="btn ghost" onclick="resetAll()" data-i="reset"></button>
+  <nav><button onclick="go('home')">🏠</button><button onclick="go('library')">📚</button><button onclick="go('progress')">📈</button><button class="on">⚙️</button></nav>
+</section>
+
+<script>
+/* ---------- text in two languages ---------- */
+const T={
+en:{hiTitle:'Selam! 👋',welcomeSub:'Read, practise and pass. Study anytime, even without internet.',askName:'What is your name?',namePh:'Type your name',askGrade:'Which grade are you?',start:'Start studying',credit:'Developed by Abyssinian Learn',examLabel:'Your entrance exam',setDate:'Set your exam date',videos:'▶ Video lessons',comingSoon:'Coming soon',library:'Library',practice:'Practice',tenQ:'10 questions',progress:'My progress',readerTitle:'Biology · Unit 2: The cell',readerP1:'All living things are made of cells. The cell membrane controls what enters and leaves the cell.',readerP2:'Mitochondria release energy from food.',keyPoint:'Key point',keyText:'Structure and function are linked.',videoBox:'Video lesson',takeQuiz:'Take chapter quiz',back:'← Back',submit:'Submit answer',next:'Next',finish:'See result',wellDone:'Well done!',seeProgress:'See my progress',home:'Home',points:'Points',videosSoon:'Lessons for every chapter are on the way.',settings:'Settings',yourName:'Your name',examDate:'Entrance exam date',setOwn:'Set it yourself. Change it any time.',save:'Save',reset:'Reset app data',listen:'🔊 Listen',stop:'⏹ Stop',hello:'Hello, ',yes:'Correct ✓',no:'Not quite. Answer: ',days:' days left',setIt:'Set your exam date',review:'Review',subjects:{Maths:'Maths',English:'English',Physics:'Physics',Chemistry:'Chemistry',Biology:'Biology',History:'History',Geography:'Geography',Economics:'Economics'},score:'Score',ofQ:'of'},
+am:{hiTitle:'ሰላም! 👋',welcomeSub:'ያንብቡ፣ ይለማመዱ፣ ያልፉ። በማንኛውም ጊዜ ይማሩ፣ ኢንተርኔት ባይኖርም።',askName:'ስምዎ ማን ነው?',namePh:'ስምዎን ይጻፉ',askGrade:'ስንተኛ ክፍል ነዎት?',start:'ጥናት ይጀምሩ',credit:'በአቢሲኒያ ለርን የተሠራ',examLabel:'የመግቢያ ፈተናዎ',setDate:'የፈተና ቀንዎን ያስገቡ',videos:'▶ የቪዲዮ ትምህርቶች',comingSoon:'በቅርቡ ይመጣል',library:'ቤተ-መጻሕፍት',practice:'ልምምድ',tenQ:'10 ጥያቄዎች',progress:'የእኔ እድገት',readerTitle:'ባዮሎጂ · ምዕራፍ 2፦ ሕዋስ',readerP1:'ሁሉም ሕያዋን ፍጥረታት ከሕዋሶች የተሠሩ ናቸው። የሕዋስ ሽፋን ወደ ሕዋሱ የሚገባውንና ከሕዋሱ የሚወጣውን ይቆጣጠራል።',readerP2:'ማይቶኮንድሪያ ከምግብ ኃይል ያመነጫሉ።',keyPoint:'ቁልፍ ነጥብ',keyText:'መዋቅርና ተግባር ተያያዥ ናቸው።',videoBox:'የቪዲዮ ትምህርት',takeQuiz:'የምዕራፉን ፈተና ይውሰዱ',back:'← ተመለስ',submit:'መልስ ላክ',next:'ቀጣይ',finish:'ውጤት ይመልከቱ',wellDone:'ጎበዝ!',seeProgress:'እድገቴን ይመልከቱ',home:'መነሻ',points:'ነጥቦች',videosSoon:'ለእያንዳንዱ ምዕራፍ ትምህርቶች እየመጡ ነው።',settings:'ቅንብሮች',yourName:'ስምዎ',examDate:'የመግቢያ ፈተና ቀን',setOwn:'ራስዎ ያስገቡ። በማንኛውም ጊዜ ይቀይሩ።',save:'አስቀምጥ',reset:'የመተግበሪያ መረጃ ያጽዱ',listen:'🔊 አዳምጥ',stop:'⏹ አቁም',hello:'ሰላም፣ ',yes:'ትክክል ✓',no:'ትክክል አይደለም። መልስ፦ ',days:' ቀናት ቀርተዋል',setIt:'የፈተና ቀን ያስገቡ',review:'ይከልሱ',subjects:{Maths:'ሒሳብ',English:'እንግሊዝኛ',Physics:'ፊዚክስ',Chemistry:'ኬሚስትሪ',Biology:'ባዮሎጂ',History:'ታሪክ',Geography:'ጂኦግራፊ',Economics:'ኢኮኖሚክስ'},score:'ውጤት',ofQ:'ከ'}
+};
+const SUBJECTS=['Maths','English','Physics','Chemistry','Biology','History','Geography','Economics'];
+// sample quiz (replace with real questions later)
+const QUIZ=[
+ {q:{en:'Which part of the cell releases energy from food?',am:'ከምግብ ኃይል የሚያመነጨው የሕዋስ ክፍል የትኛው ነው?'},o:{en:['Nucleus','Mitochondrion','Cell membrane','Ribosome'],am:['ኒውክለስ','ማይቶኮንድሪያ','የሕዋስ ሽፋን','ራይቦሶም']},a:1},
+ {q:{en:'What controls what enters and leaves the cell?',am:'ወደ ሕዋስ የሚገባውንና የሚወጣውን ምን ይቆጣጠራል?'},o:{en:['Cell membrane','Nucleus','Ribosome','Mitochondrion'],am:['የሕዋስ ሽፋን','ኒውክለስ','ራይቦሶም','ማይቶኮንድሪያ']},a:0},
+ {q:{en:'Where is most genetic material held?',am:'አብዛኛው የዘር መረጃ የሚገኘው የት ነው?'},o:{en:['Nucleus','Cell membrane','Mitochondrion','Ribosome'],am:['ኒውክለስ','የሕዋስ ሽፋን','ማይቶኮንድሪያ','ራይቦሶም']},a:0}
+];
+let S=JSON.parse(localStorage.getItem('al')||'{}');
+S.lang=S.lang||'en';S.name=S.name||'';S.grade=S.grade||'';S.examDate=S.examDate||'';S.marks=S.marks||{};S.points=S.points||0;
+const save=()=>localStorage.setItem('al',JSON.stringify(S));
+const L=()=>T[S.lang];
+
+function paint(){
+  document.documentElement.lang=S.lang;
+  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=L()[e.dataset.i]||'');
+  document.querySelectorAll('[data-i-ph]').forEach(e=>e.placeholder=L()[e.dataset.iPh]);
+  document.querySelectorAll('[data-lang-toggle]').forEach(b=>b.textContent=S.lang==='en'?'አማርኛ':'English');
+  document.getElementById('hello').textContent=L().hello+(S.name||'')+' 👋';
+  document.getElementById('listen').textContent=L().listen;
+  document.getElementById('submit').textContent=L().submit;
+  const n=days();document.getElementById('days').textContent=n===null?L().setIt:n+L().days;
+  document.getElementById('grades').innerHTML=[9,10,11,12].map(g=>`<button class="card opt ${S.grade==g?'sel':''}" style="justify-content:center" onclick="pickGrade(${g})">${g}</button>`).join('');
+  document.getElementById('subjects').innerHTML=SUBJECTS.map(s=>`<button class="tile" style="background:${['#CDEBDD','#FFE3A3','#D6E4FF','#FFD9CC'][SUBJECTS.indexOf(s)%4]}" onclick="openSubject('${s}')"><b>${L().subjects[s]}</b><br><span style="font-size:13px">${avg(s)===null?'':'avg '+avg(s)+'%'}</span></button>`).join('');
+  document.getElementById('subjProg').innerHTML=SUBJECTS.map(s=>`<div class="card" style="display:block"><b>${L().subjects[s]}</b><div class="bar"><i style="width:${avg(s)||0}%"></i></div><span style="font-size:13px">${avg(s)===null?'—':avg(s)+'%'}</span></div>`).join('');
+  document.getElementById('points').textContent=S.points;
+  document.getElementById('sname').value=S.name;document.getElementById('edate').value=S.examDate;
+}
+function days(){ if(!S.examDate) return null; const d=Math.ceil((new Date(S.examDate)-new Date())/864e5); return Math.max(d,0); }
+function avg(s){ const m=S.marks[s]; if(!m||!m.length) return null; return Math.round(m.reduce((a,b)=>a+b,0)/m.length); }
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+  window.scrollTo(0,0); if(speechSynthesis) speechSynthesis.cancel(); paint();
+}
+function pickGrade(g){ S.grade=g; save(); paint(); }
+function toggleLang(){ S.lang=S.lang==='en'?'am':'en'; save(); paint(); }
+document.querySelectorAll('[data-lang-toggle]').forEach(b=>b.onclick=toggleLang);
+document.getElementById('start').onclick=()=>{ const n=document.getElementById('name').value.trim(); if(!n){ alert(S.lang==='en'?'Please type your name.':'እባክዎ ስምዎን ይጻፉ።'); return; } if(!S.grade){ alert(S.lang==='en'?'Please choose your grade.':'እባክዎ ክፍልዎን ይምረጡ።'); return; } S.name=n; save(); go('home'); };
+function saveSettings(){ S.name=document.getElementById('sname').value.trim(); S.examDate=document.getElementById('edate').value; save(); paint(); go('home'); }
+function resetAll(){ if(confirm(S.lang==='en'?'Delete all your marks and settings?':'ሁሉንም ውጤቶችዎንና ቅንብሮችዎን ይሰርዙ?')){ localStorage.removeItem('al'); location.reload(); } }
+function openSubject(s){ S.currentSubject=s; save(); go('reader'); }
+
+/* ---------- read aloud ---------- */
+let speaking=false;
+function speak(){
+  if(!('speechSynthesis' in window)) return;
+  if(speaking){ speechSynthesis.cancel(); speaking=false; document.getElementById('listen').textContent=L().listen; return; }
+  const u=new SpeechSynthesisUtterance(S.lang==='am'?L().readerP1:L().readerP1+' '+L().readerP2);
+  u.lang=S.lang==='am'?'am-ET':'en-US';
+  u.onend=()=>{speaking=false;document.getElementById('listen').textContent=L().listen;};
+  speaking=true; document.getElementById('listen').textContent=L().stop; speechSynthesis.speak(u);
+}
+
+/* ---------- quiz ---------- */
+let qi=0,chosen=null,answers=[];
+function startQuiz(){ qi=0; answers=[]; chosen=null; go('quiz'); renderQ(); }
+function renderQ(){
+  const q=QUIZ[qi];
+  document.getElementById('qcount').textContent=(S.lang==='en'?`Question ${qi+1} of ${QUIZ.length}`:`ጥያቄ ${qi+1} ከ${QUIZ.length}`);
+  document.getElementById('qbar').style.width=((qi)/QUIZ.length*100)+'%';
+  document.getElementById('qtext').textContent=q.q[S.lang];
+  document.getElementById('opts').innerHTML=q.o[S.lang].map((t,i)=>`<button class="card opt ${chosen===i?'sel':''}" onclick="chosen=${i};renderQ()">${String.fromCharCode(65+i)}. ${t}</button>`).join('');
+  document.getElementById('submit').textContent=L().submit;
+}
+function submitAnswer(){
+  if(chosen===null) return;
+  answers.push({given:chosen,ok:chosen===QUIZ[qi].a});
+  qi++; chosen=null;
+  if(qi<QUIZ.length){ renderQ(); return; }
+  finishQuiz();
+}
+function finishQuiz(){
+  const right=answers.filter(a=>a.ok).length;
+  const pct=Math.round(right/QUIZ.length*100);
+  const s=S.currentSubject||'Biology';
+  (S.marks[s]=S.marks[s]||[]).push(pct);
+  S.points+=10+(right===QUIZ.length?5:0);
+  save();
+  document.getElementById('score').textContent=right+'/'+QUIZ.length;
+  document.getElementById('results').style.setProperty('--p',pct+'%');
+  document.getElementById('pts').textContent=(S.lang==='en'?`Mark saved: ${pct}% · +${10+(right===QUIZ.length?5:0)} points`:`ውጤት ተቀምጧል፦ ${pct}% · +${10+(right===QUIZ.length?5:0)} ነጥብ`);
+  document.getElementById('review').innerHTML=QUIZ.map((q,i)=>`<div class="card" style="display:block"><b>${q.q[S.lang]}</b><br><span style="font-size:13px;color:${answers[i].ok?'#0F5C4A':'#9A3B2A'}">${answers[i].ok?L().yes:L().no+q.o[S.lang][q.a]}</span></div>`).join('');
+  go('results');
+}
+paint();
+if(S.name) go('home');
+</script>
+</body>
+</html>
